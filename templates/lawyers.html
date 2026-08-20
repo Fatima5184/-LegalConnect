@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Search & Find Lawyers - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Lawyer Directory & Search</h3>
+            <p class="text-muted mb-0">Browse verified legal experts and advocates across India</p>
+        </div>
+
+        {% if is_ai_recommendation %}
+            <span class="ai-badge p-2 px-3 fs-6">
+                <i class="bi bi-robot me-1"></i> AI Recommended Matches
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- AI MATCH ALERT IF APPLICABLE -->
+    {% if is_ai_recommendation %}
+        <div class="ai-card p-4 mb-4 border-start border-4 border-purple shadow-sm">
+            <div class="d-flex align-items-start gap-3">
+                <div class="fs-2 text-purple"><i class="bi bi-magic"></i></div>
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">AI Recommendation Analysis Complete</h5>
+                    <p class="small text-muted mb-1">
+                        <strong>Query Analyzed:</strong> "{{ user_problem }}"
+                    </p>
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="badge bg-purple text-white">Detected Domain: {{ detected_domain }}</span>
+                        {% if max_fee %}
+                            <span class="badge bg-secondary">Budget Limit: ₹{{ max_fee }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- FILTER SIDEBAR -->
+        <div class="col-lg-3">
+            <div class="custom-card p-4 sticky-lg-top" style="top: 90px;">
+                <h5 class="fw-bold mb-3"><i class="bi bi-funnel text-primary me-2"></i> Filter Lawyers</h5>
+
+                <form action="/lawyers" method="GET">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Specialization</label>
+                        <select name="specialization" class="form-select form-select-sm">
+                            <option value="">All Specializations</option>
+                            <option value="Civil Law" {% if selected_specialization == 'Civil Law' %}selected{% endif %}>Civil Law</option>
+                            <option value="Criminal Law" {% if selected_specialization == 'Criminal Law' %}selected{% endif %}>Criminal Law</option>
+                            <option value="Family Law" {% if selected_specialization == 'Family Law' %}selected{% endif %}>Family Law</option>
+                            <option value="Corporate Law" {% if selected_specialization == 'Corporate Law' %}selected{% endif %}>Corporate Law</option>
+                            <option value="Property Law" {% if selected_specialization == 'Property Law' %}selected{% endif %}>Property Law</option>
+                            <option value="Labor & Employment Law" {% if selected_specialization == 'Labor & Employment Law' %}selected{% endif %}>Labor & Employment Law</option>
+                            <option value="Intellectual Property Law" {% if selected_specialization == 'Intellectual Property Law' %}selected{% endif %}>Intellectual Property Law</option>
+                            <option value="Tax Law" {% if selected_specialization == 'Tax Law' %}selected{% endif %}>Tax Law</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Location / City</label>
+                        <input type="text" name="location" class="form-control form-control-sm" placeholder="e.g. Chennai" value="{{ selected_location|default('') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Min Experience (Years)</label>
+                        <input type="number" name="experience" class="form-control form-control-sm" placeholder="e.g. 5" min="0" value="{{ selected_experience|default('') }}">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Max Consultation Fee (₹)</label>
+                        <input type="number" name="max_fee" class="form-control form-control-sm" placeholder="e.g. 2000" min="0" value="{{ selected_max_fee|default('') }}">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary-custom btn-sm">
+                            <i class="bi bi-filter me-1"></i> Apply Filters
+                        </button>
+                        <a href="/lawyers" class="btn btn-outline-secondary btn-sm">Reset Filters</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- LAWYERS LIST -->
+        <div class="col-lg-9">
+            {% if lawyers %}
+                <div class="row g-4">
+                    {% for lawyer in lawyers %}
+                        <div class="col-md-6">
+                            <div class="custom-card p-4 h-100 d-flex flex-column justify-content-between position-relative">
+                                {% if lawyer.verification_status == 'approved' %}
+                                    <span class="position-absolute top-0 end-0 m-3 badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                        <i class="bi bi-patch-check-fill me-1"></i> Verified Advocate
+                                    </span>
+                                {% endif %}
+
+                                <div>
+                                    <div class="d-flex align-items-center gap-3 mb-3">
+                                        <div class="lawyer-avatar">
+                                            {{ lawyer.name[0] }}
+                                        </div>
+                                        <div>
+                                            <h5 class="fw-bold mb-0">{{ lawyer.name }}</h5>
+                                            <div class="text-primary fw-semibold small">{{ lawyer.specialization }}</div>
+                                            <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ lawyer.location or 'India' }}</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-2 mb-3 flex-wrap">
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-briefcase me-1"></i> {{ lawyer.experience }} Yrs Experience
+                                        </span>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-mortarboard me-1"></i> {{ lawyer.qualification or 'LL.B' }}
+                                        </span>
+                                        <span class="badge bg-warning-subtle text-dark border border-warning">
+                                            ⭐ {{ "%.1f"|format(lawyer.rating|default(5.0)) }} / 5.0
+                                        </span>
+                                    </div>
+
+                                    <p class="small text-secondary mb-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                        {{ lawyer.bio or 'Experienced advocate practicing legal consultation and court representation.' }}
+                                    </p>
+                                </div>
+
+                                <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted d-block">Consultation Fee</small>
+                                        <span class="fw-bold text-success fs-5">₹{{ lawyer.consultation_fee }}</span>
+                                    </div>
+                                    <a href="/lawyer/{{ lawyer.id }}" class="btn btn-primary-custom btn-sm">
+                                        <i class="bi bi-calendar-plus me-1"></i> View Profile & Book
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="custom-card p-5 text-center text-muted">
+                    <i class="bi bi-search fs-1 d-block mb-3 text-secondary"></i>
+                    <h4>No lawyers match your search criteria</h4>
+                    <p class="small mb-3">Try adjusting your filters or resetting location and budget constraints.</p>
+                    <a href="/lawyers" class="btn btn-outline-primary btn-sm">Reset All Filters</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

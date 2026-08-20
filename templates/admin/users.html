@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-people text-primary me-2"></i> Registered Accounts Directory</h3>
+            <p class="text-muted mb-0">View all client, advocate, and administrator accounts</p>
+        </div>
+        <a href="/admin/dashboard" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Admin Dashboard
+        </a>
+    </div>
+
+    <div class="custom-card p-4">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email Address</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Registered Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td>#{{ u.id }}</td>
+                                <td class="fw-bold">{{ u.name }}</td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.phone or 'N/A' }}</td>
+                                <td>
+                                    {% if u.role == 'admin' %}
+                                        <span class="badge bg-danger text-capitalize">Admin</span>
+                                    {% elif u.role == 'lawyer' %}
+                                        <span class="badge bg-warning text-dark text-capitalize">Lawyer</span>
+                                    {% else %}
+                                        <span class="badge bg-primary text-capitalize">Client</span>
+                                    {% endif %}
+                                </td>
+                                <td><small class="text-muted">{{ u.created_at }}</small></td>
+                                <td>
+                                    {% if u.role != 'admin' %}
+                                        <a href="/admin/user/{{ u.id }}/delete" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to delete this user account?')">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">System Admin</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No registered users found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

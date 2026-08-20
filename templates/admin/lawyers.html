@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Lawyer Verification Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-patch-check text-warning me-2"></i> Advocate Verification Portal</h3>
+            <p class="text-muted mb-0">Inspect Bar Council licenses and verify advocate credentials</p>
+        </div>
+        <a href="/admin/dashboard" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Admin Dashboard
+        </a>
+    </div>
+
+    <div class="custom-card p-4">
+        {% if lawyers %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Advocate Name</th>
+                            <th>Specialization</th>
+                            <th>Bar Reg No</th>
+                            <th>Experience & Location</th>
+                            <th>Verification Document</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lawyer in lawyers %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ lawyer.name }}</div>
+                                    <small class="text-muted">{{ lawyer.email }}</small>
+                                </td>
+                                <td><span class="badge bg-primary-subtle text-primary">{{ lawyer.specialization }}</span></td>
+                                <td class="fw-semibold">{{ lawyer.bar_registration_no }}</td>
+                                <td>
+                                    <div>{{ lawyer.experience }} Years</div>
+                                    <small class="text-muted">{{ lawyer.location or 'India' }}</small>
+                                </td>
+                                <td>
+                                    {% if lawyer.verification_document %}
+                                        <a href="/uploads/{{ lawyer.verification_document }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> View Document
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">No Document</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if lawyer.verification_status == 'approved' %}
+                                        <span class="status-badge status-approved"><i class="bi bi-check-circle-fill"></i> Approved</span>
+                                    {% elif lawyer.verification_status == 'pending' %}
+                                        <span class="status-badge status-pending"><i class="bi bi-clock-history"></i> Pending</span>
+                                    {% else %}
+                                        <span class="status-badge status-rejected"><i class="bi bi-x-circle-fill"></i> Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if lawyer.verification_status != 'approved' %}
+                                        <a href="/admin/lawyer/{{ lawyer.id }}/approve" class="btn btn-success btn-sm me-1 fw-bold">
+                                            <i class="bi bi-check-lg"></i> Approve
+                                        </a>
+                                    {% endif %}
+                                    {% if lawyer.verification_status != 'rejected' %}
+                                        <a href="/admin/lawyer/{{ lawyer.id }}/reject" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-x-lg"></i> Reject
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No registered lawyers found in the system.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

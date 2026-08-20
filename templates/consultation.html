@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Consultation Room #{{ appointment.id }} - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- CONSULTATION HEADER -->
+    <div class="custom-card p-3 mb-4 bg-dark text-white d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-danger rounded-pill px-3 py-2 animate-pulse">
+                <i class="bi bi-record-circle me-1"></i> LIVE SESSION
+            </span>
+            <div>
+                <h5 class="fw-bold mb-0 text-white">Consultation Room #{{ appointment.id }}</h5>
+                <small class="text-secondary">
+                    Client: <strong>{{ appointment.user_name }}</strong> | Advocate: <strong>{{ appointment.lawyer_name }}</strong> ({{ appointment.specialization }})
+                </small>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary text-capitalize px-3 py-2">
+                <i class="bi {% if appointment.consultation_type == 'video' %}bi-camera-video{% elif appointment.consultation_type == 'audio' %}bi-telephone{% else %}bi-chat-dots{% endif %} me-1"></i>
+                {{ appointment.consultation_type }} Mode
+            </span>
+            <a href="{% if session.get('role') == 'lawyer' %}/lawyer/dashboard{% else %}/appointments{% endif %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-left me-1"></i> Exit Room
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT PANEL: MEDIA SIMULATION & CHAT -->
+        <div class="col-lg-8">
+            <!-- VIDEO / AUDIO STREAM DISPLAY -->
+            <div class="video-preview-box mb-4 shadow-lg">
+                {% if appointment.consultation_type == 'video' or appointment.consultation_type == 'audio' %}
+                    <div class="text-center p-4">
+                        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 90px; height: 90px; font-size: 2.5rem;">
+                            <i class="bi {% if appointment.consultation_type == 'video' %}bi-camera-video-fill{% else %}bi-mic-fill{% endif %}"></i>
+                        </div>
+                        <h4 class="fw-bold text-white mb-1">
+                            {% if session.get('role') == 'lawyer' %}{{ appointment.user_name }}{% else %}{{ appointment.lawyer_name }}{% endif %}
+                        </h4>
+                        <p class="text-secondary small mb-3">
+                            <i class="bi bi-lock-fill text-success me-1"></i> End-to-End Encrypted {{ appointment.consultation_type|capitalize }} Stream
+                        </p>
+
+                        <!-- CALL CONTROLS BAR -->
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button type="button" class="btn btn-dark border btn-sm text-white" title="Toggle Mic" onclick="alert('Microphone muted/unmuted.')">
+                                <i class="bi bi-mic-mute-fill"></i> Mute
+                            </button>
+                            {% if appointment.consultation_type == 'video' %}
+                                <button type="button" class="btn btn-dark border btn-sm text-white" title="Toggle Camera" onclick="alert('Camera toggled.')">
+                                    <i class="bi bi-camera-video-off-fill"></i> Video Off
+                                </button>
+                            {% endif %}
+                            <button type="button" class="btn btn-dark border btn-sm text-white" title="Screen Share" onclick="alert('Screen sharing initiated.')">
+                                <i class="bi bi-display"></i> Share Screen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PIP LOCAL STREAM PREVIEW -->
+                    <div class="pip-video">
+                        <small class="text-white fw-bold"><i class="bi bi-person-fill"></i> You</small>
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <i class="bi bi-chat-quote fs-1 text-primary mb-2"></i>
+                        <h4 class="fw-bold text-white">Live Text Consultation Session</h4>
+                        <p class="text-secondary small">Use the interactive message window below to exchange case details.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- CHAT INTERFACE -->
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text text-primary me-2"></i> Consultation Live Chat</h5>
+                
+                <div class="chat-box mb-3" id="chatBox">
+                    <div class="chat-msg received">
+                        <strong>System:</strong> Consultation session room initialized. End-to-end security active.
+                    </div>
+                    <div class="chat-msg received">
+                        <strong>{{ appointment.lawyer_name }}:</strong> Hello! I am reviewing your case query regarding "{{ appointment.description }}".
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Type a message or note...">
+                    <button class="btn btn-primary-custom" type="button" onclick="sendMessage()">
+                        <i class="bi bi-send-fill me-1"></i> Send
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: CASE SUMMARY & DOCUMENTS -->
+        <div class="col-lg-4">
+            <!-- FILE SHARING CARD -->
+            <div class="custom-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i> Shared Case Documents</h5>
+
+                <!-- UPLOAD FORM -->
+                <form action="/upload_document" method="POST" enctype="multipart/form-data" class="mb-3">
+                    <input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+                    <div class="input-group input-group-sm mb-2">
+                        <input type="file" name="document" class="form-control" accept=".pdf,.png,.jpg,.jpeg" required>
+                        <button type="submit" class="btn btn-primary-custom">Upload</button>
+                    </div>
+                    <small class="text-muted" style="font-size: 0.75rem;">Upload evidence, deeds, FIRs, or legal contracts.</small>
+                </form>
+
+                <!-- LIST OF FILES -->
+                {% if documents %}
+                    <div class="list-group list-group-flush">
+                        {% for doc in documents %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                <div class="text-truncate me-2" style="max-width: 180px;">
+                                    <i class="bi bi-file-earmark-text text-danger me-1"></i>
+                                    <span class="small fw-semibold">{{ doc.file_name }}</span>
+                                </div>
+                                <a href="/uploads/{{ doc.file_path }}" target="_blank" class="btn btn-sm btn-light">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No documents attached yet for this appointment.</p>
+                {% endif %}
+            </div>
+
+            <!-- CASE SUMMARY CARD -->
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-journal-check text-success me-2"></i> Consultation Summary</h5>
+
+                {% if consultation_summary %}
+                    <div class="bg-success-subtle p-3 rounded-3 border border-success-subtle mb-3">
+                        <span class="badge bg-success mb-2">Consultation Completed</span>
+                        <p class="small text-dark mb-0">{{ consultation_summary.summary }}</p>
+                        <hr class="my-2">
+                        <small class="text-muted" style="font-size: 0.7rem;">Saved on: {{ consultation_summary.created_at }}</small>
+                    </div>
+                {% else %}
+                    {% if session.get('role') == 'lawyer' %}
+                        <form action="/save_summary/{{ appointment.id }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Advocate Legal Advice & Summary Notes</label>
+                                <textarea name="summary" class="form-control form-control-sm" rows="5" placeholder="Enter key legal advice, action points, and recommendations for the client..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 btn-sm fw-bold">
+                                <i class="bi bi-check-all me-1"></i> Complete Session & Save Summary
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="p-3 bg-light rounded text-center text-muted small">
+                            <i class="bi bi-hourglass-split d-block mb-1 fs-4"></i>
+                            The lawyer will provide and submit written legal advice here during or after the session.
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    var input = document.getElementById('chatInput');
+    var msg = input.value.trim();
+    if(msg !== "") {
+        var chatBox = document.getElementById('chatBox');
+        var userRole = "{{ session.get('user_name') }}";
+        var msgDiv = document.createElement('div');
+        msgDiv.className = 'chat-msg sent';
+        msgDiv.innerHTML = '<strong>' + userRole + ':</strong> ' + msg;
+        chatBox.appendChild(msgDiv);
+        input.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+</script>
+{% endblock %}

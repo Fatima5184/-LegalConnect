@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- WELCOME BANNER -->
+    <div class="custom-card p-4 mb-4 bg-white border-start border-4 border-primary">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h3 class="fw-bold mb-1">Welcome back, {{ name }} 👋</h3>
+                <p class="text-muted mb-0">Client Dashboard & Legal Consultation Hub</p>
+            </div>
+            <div>
+                <a href="/lawyers" class="btn btn-primary-custom">
+                    <i class="bi bi-search me-1"></i> Browse All Lawyers
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS OVERVIEW -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary-subtle text-primary p-3 fs-3">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">{{ total_appointments|default(0) }}</h4>
+                    <p class="text-muted small mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-warning-subtle text-warning p-3 fs-3">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">{{ pending_appointments|default(0) }}</h4>
+                    <p class="text-muted small mb-0">Pending Requests</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-success-subtle text-success p-3 fs-3">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">{{ completed_appointments|default(0) }}</h4>
+                    <p class="text-muted small mb-0">Completed Sessions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="custom-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-info-subtle text-info p-3 fs-3">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">{{ total_documents|default(0) }}</h4>
+                    <p class="text-muted small mb-0">Shared Files</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI RECOMMENDATION SECTION -->
+    <div class="ai-card p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="ai-badge"><i class="bi bi-cpu-fill"></i> Standout Feature</span>
+                    <h5 class="fw-bold mb-0 text-dark">AI Legal Problem Analyzer & Lawyer Recommender</h5>
+                </div>
+                <p class="text-secondary small mb-3">Describe your legal problem in plain language. Our AI matcher analyzes the case domain, location, budget, and advocate experience to recommend the best matching lawyers.</p>
+                
+                <form action="/recommend" method="POST">
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <input type="text" name="problem" class="form-control" placeholder="Describe issue e.g. Property dispute regarding land deed in Chennai..." required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" name="max_fee" class="form-control" placeholder="Max Fee (₹)" min="0">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-ai w-100 fw-bold">
+                                <i class="bi bi-magic me-1"></i> Analyze
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center border-start ps-4">
+                <div class="fs-1 text-purple mb-1"><i class="bi bi-robot"></i></div>
+                <h6 class="fw-bold text-dark">Smart Domain Classification</h6>
+                <p class="small text-muted mb-0">Matches keywords to Civil, Criminal, Family, Corporate & Property Law automatically.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- APPOINTMENTS LIST -->
+        <div class="col-lg-8">
+            <div class="custom-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2 text-primary"></i> Your Recent Consultation Requests</h5>
+                    <a href="/appointments" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+
+                {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Lawyer</th>
+                                    <th>Domain</th>
+                                    <th>Date & Time</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold">{{ appt.lawyer_name }}</div>
+                                            <small class="text-muted">{{ appt.location }}</small>
+                                        </td>
+                                        <td><span class="badge bg-secondary">{{ appt.specialization }}</span></td>
+                                        <td>
+                                            <div>{{ appt.date }}</div>
+                                            <small class="text-muted">{{ appt.time }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-capitalize badge bg-light text-dark border">
+                                                <i class="bi {% if appt.consultation_type == 'video' %}bi-camera-video{% elif appt.consultation_type == 'audio' %}bi-telephone{% else %}bi-chat-dots{% endif %} me-1"></i>
+                                                {{ appt.consultation_type }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if appt.status == 'pending' %}
+                                                <span class="status-badge status-pending"><i class="bi bi-hourglass-split"></i> Pending</span>
+                                            {% elif appt.status == 'accepted' or appt.status == 'approved' %}
+                                                <span class="status-badge status-approved"><i class="bi bi-check-circle"></i> Scheduled</span>
+                                            {% elif appt.status == 'completed' %}
+                                                <span class="status-badge status-completed"><i class="bi bi-check-all"></i> Completed</span>
+                                            {% else %}
+                                                <span class="status-badge status-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if appt.status == 'accepted' or appt.status == 'approved' %}
+                                                <a href="/appointment/{{ appt.id }}/consultation" class="btn btn-success btn-sm">
+                                                    <i class="bi bi-play-circle me-1"></i> Join
+                                                </a>
+                                            {% elif appt.status == 'completed' %}
+                                                <a href="/appointment/{{ appt.id }}/consultation" class="btn btn-outline-info btn-sm">
+                                                    <i class="bi bi-file-text me-1"></i> Summary
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted small">Awaiting Response</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                        <p class="mb-2">No consultations booked yet.</p>
+                        <a href="/lawyers" class="btn btn-primary-custom btn-sm">Find & Book a Lawyer</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS & DOCUMENTS -->
+        <div class="col-lg-4">
+            <!-- QUICK LINKS -->
+            <div class="custom-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i> Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="/lawyers" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-search me-2"></i> Search Lawyer Directory
+                    </a>
+                    <a href="/appointments" class="btn btn-outline-secondary text-start">
+                        <i class="bi bi-journal-text me-2"></i> View Consultation History
+                    </a>
+                </div>
+            </div>
+
+            <!-- UPLOADED CASE DOCUMENTS -->
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i> Shared Case Files</h5>
+                {% if documents %}
+                    <ul class="list-group list-group-flush">
+                        {% for doc in documents %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="text-truncate me-2" style="max-width: 200px;">
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                                    <span class="small fw-semibold">{{ doc.file_name }}</span>
+                                </div>
+                                <a href="/uploads/{{ doc.file_path }}" target="_blank" class="btn btn-sm btn-light">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">No documents uploaded yet. You can upload case documents directly inside your active consultation room.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

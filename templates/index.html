@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}LegalConnect - Online Legal Consultation & Lawyer Discovery{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-banner">
+    <div class="container position-relative z-1">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-3 text-uppercase fw-semibold" style="letter-spacing: 1px;">
+                    <i class="bi bi-shield-check me-1"></i> Verified Legal Aggregator
+                </span>
+                <h1 class="hero-title mb-3">
+                    Instant Access to Verified Legal Counsel
+                </h1>
+                <p class="hero-subtitle mb-4">
+                    Connect with top-rated lawyers across Civil, Criminal, Family, Corporate & Property Law. Book instant video, audio, or chat consultations seamlessly.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/lawyers" class="btn btn-primary-custom btn-lg">
+                        <i class="bi bi-search me-2"></i> Find a Lawyer Now
+                    </a>
+                    <a href="/register" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus me-2"></i> Register as Client
+                    </a>
+                    <a href="/lawyer/register" class="btn btn-outline-warning btn-lg">
+                        <i class="bi bi-briefcase me-2"></i> Join as Lawyer
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="custom-card p-4 bg-white text-dark shadow-lg">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="ai-badge"><i class="bi bi-robot"></i> AI Recommendation</span>
+                        <h6 class="mb-0 text-muted fw-bold">Smart Legal Match</h6>
+                    </div>
+                    <p class="small text-secondary mb-3">Describe your legal problem, and our smart engine will match you with the right specialization and top-rated lawyers.</p>
+                    <form action="/lawyers" method="GET">
+                        <div class="mb-3">
+                            <textarea name="problem" class="form-control form-control-sm" rows="3" placeholder="e.g., I need advice regarding a property dispute and rental agreement in Chennai..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-ai w-100 btn-sm">
+                            <i class="bi bi-magic me-1"></i> Match Me with Lawyers
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PLATFORM STATS -->
+<section class="py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="row text-center gy-3">
+            <div class="col-6 col-md-3">
+                <h2 class="fw-extrabold text-primary mb-0">500+</h2>
+                <p class="text-muted small mb-0">Verified Lawyers</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-extrabold text-success mb-0">98.5%</h2>
+                <p class="text-muted small mb-0">Client Satisfaction</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-extrabold text-purple mb-0" style="color: var(--accent-purple);">10,000+</h2>
+                <p class="text-muted small mb-0">Consultations Held</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h2 class="fw-extrabold text-warning mb-0">24/7</h2>
+                <p class="text-muted small mb-0">Online Availability</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LEGAL DOMAINS / CATEGORIES -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Explore Legal Specializations</h2>
+            <p class="text-muted">Whatever your legal requirement, we have verified advocates specialized in your domain.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Civil+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">⚖️</div>
+                        <h5 class="fw-bold text-dark">Civil Law</h5>
+                        <p class="text-muted small">Property disputes, contracts, debt recovery, and civil litigation.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Criminal+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">🛡️</div>
+                        <h5 class="fw-bold text-dark">Criminal Law</h5>
+                        <p class="text-muted small">Bail applications, criminal defense, police FIRs, and trials.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Family+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">👨‍👩‍👧</div>
+                        <h5 class="fw-bold text-dark">Family Law</h5>
+                        <p class="text-muted small">Divorce, child custody, alimony, wills, and adoption matters.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Corporate+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">🏢</div>
+                        <h5 class="fw-bold text-dark">Corporate Law</h5>
+                        <p class="text-muted small">Startup incorporation, contracts, compliance, and mergers.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Property+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">🏠</div>
+                        <h5 class="fw-bold text-dark">Property Law</h5>
+                        <p class="text-muted small">Title verification, tenant disputes, lease deeds, and land sales.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Labor+%26+Employment+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">👔</div>
+                        <h5 class="fw-bold text-dark">Labor & Employment</h5>
+                        <p class="text-muted small">Employment contracts, wrongful termination, and workplace disputes.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Intellectual+Property+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">💡</div>
+                        <h5 class="fw-bold text-dark">Intellectual Property</h5>
+                        <p class="text-muted small">Trademarks, patents, copyrights, and brand protection.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a href="/lawyers?specialization=Tax+Law" class="text-decoration-none">
+                    <div class="custom-card p-4 text-center h-100">
+                        <div class="fs-1 mb-2">📊</div>
+                        <h5 class="fw-bold text-dark">Tax Law</h5>
+                        <p class="text-muted small">Income tax, GST disputes, corporate tax audits, and compliance.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How LegalConnect Works</h2>
+            <p class="text-muted">4 Simple Steps to Get Expert Legal Consultation</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">1</div>
+                    <h5 class="fw-bold">Search Lawyers</h5>
+                    <p class="text-muted small">Filter by specialization, experience, city location, and consultation fee.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">2</div>
+                    <h5 class="fw-bold">Choose Consultation Slot</h5>
+                    <p class="text-muted small">Select your preferred date, time slot, and mode (Audio, Video, or Chat).</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">3</div>
+                    <h5 class="fw-bold">Connect Online</h5>
+                    <p class="text-muted small">Join the secure online consultation room and upload relevant documents.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">4</div>
+                    <h5 class="fw-bold">Get Case Summary</h5>
+                    <p class="text-muted small">Receive written advice, consultation summaries, and leave ratings/reviews.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Lawyer Registration - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="custom-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center mb-2" style="width: 60px; height: 60px; font-size: 1.8rem;">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <h3 class="fw-bold">Lawyer Registration</h3>
+                    <p class="text-muted small">Join our network of verified legal professionals & grow your consultation practice</p>
+                </div>
+
+                <form method="POST" action="/lawyer/register" enctype="multipart/form-data">
+                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-person-circle me-1"></i> Account & Personal Info</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name (with Advocate prefix if applicable)</label>
+                        <input type="text" name="name" class="form-control" placeholder="Adv. Rajesh Kumar" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="rajesh.advocate@example.com" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="+91 9876543210" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-card-checklist me-1"></i> Professional Credentials</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Primary Specialization</label>
+                            <select name="specialization" class="form-select" required>
+                                <option value="">Select Domain</option>
+                                <option value="Civil Law">Civil Law</option>
+                                <option value="Criminal Law">Criminal Law</option>
+                                <option value="Family Law">Family Law</option>
+                                <option value="Corporate Law">Corporate Law</option>
+                                <option value="Property Law">Property Law</option>
+                                <option value="Labor & Employment Law">Labor & Employment Law</option>
+                                <option value="Intellectual Property Law">Intellectual Property Law</option>
+                                <option value="Tax Law">Tax Law</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Years of Experience</label>
+                            <input type="number" name="experience" class="form-control" min="0" placeholder="e.g. 8" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Location / City</label>
+                            <input type="text" name="location" class="form-control" placeholder="e.g. Chennai, Mumbai, Delhi" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Consultation Fee (₹ per session)</label>
+                            <input type="number" name="consultation_fee" class="form-control" min="0" placeholder="e.g. 1500" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Bar Registration Number</label>
+                            <input type="text" name="bar_registration_no" class="form-control" placeholder="e.g. MAH/1234/2015" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Qualification</label>
+                            <input type="text" name="qualification" class="form-control" placeholder="e.g. B.A. LL.B (Hons), LL.M" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Bar Council ID / Verification Document (PDF/Image)</label>
+                        <input type="file" name="verification_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                        <div class="form-text">Upload your Bar Council license or ID card for Admin verification.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Professional Bio & Experience Details</label>
+                        <textarea name="bio" class="form-control" rows="3" placeholder="Briefly describe your legal achievements, court practice, and areas of expertise..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">
+                        <i class="bi bi-file-earmark-check me-1"></i> Submit Lawyer Registration
+                    </button>
+                </form>
+
+                <div class="text-center border-top pt-3 mt-3">
+                    <p class="text-muted small mb-0">Already registered? <a href="/login" class="fw-semibold text-decoration-none">Log In here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

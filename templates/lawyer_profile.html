@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lawyer.name }} - Legal Profile & Booking{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- LAWYER PROFILE OVERVIEW -->
+        <div class="col-lg-8">
+            <div class="custom-card p-4 mb-4">
+                <div class="d-flex align-items-start gap-4 flex-wrap flex-sm-nowrap">
+                    <div class="lawyer-avatar" style="width: 90px; height: 90px; font-size: 2.5rem;">
+                        {{ lawyer.name[0] }}
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                            <h3 class="fw-bold mb-0">{{ lawyer.name }}</h3>
+                            {% if lawyer.verification_status == 'approved' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                    <i class="bi bi-patch-check-fill me-1"></i> Verified Advocate
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
+                                    <i class="bi bi-clock me-1"></i> Pending Verification
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-primary fw-bold fs-5 mb-2">{{ lawyer.specialization }}</div>
+
+                        <div class="d-flex gap-3 mb-3 text-muted small flex-wrap">
+                            <div><i class="bi bi-geo-alt text-primary me-1"></i> {{ lawyer.location or 'India' }}</div>
+                            <div><i class="bi bi-briefcase text-primary me-1"></i> {{ lawyer.experience }} Years Exp.</div>
+                            <div><i class="bi bi-award text-primary me-1"></i> Bar Reg: {{ lawyer.bar_registration_no }}</div>
+                            <div><i class="bi bi-mortarboard text-primary me-1"></i> {{ lawyer.qualification or 'LL.B' }}</div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 bg-light p-3 rounded-3">
+                            <div>
+                                <small class="text-muted d-block">Overall Rating</small>
+                                <span class="star-rating fs-5">⭐ {{ "%.1f"|format(lawyer.rating|default(5.0)) }} / 5.0</span>
+                            </div>
+                            <div class="vr"></div>
+                            <div>
+                                <small class="text-muted d-block">Consultation Fee</small>
+                                <span class="fw-bold text-success fs-5">₹{{ lawyer.consultation_fee }} / Session</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIO & PRACTICE AREAS -->
+            <div class="custom-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i> Professional Bio & Background</h5>
+                <p class="text-secondary leading-relaxed mb-0">
+                    {{ lawyer.bio or 'No bio information provided.' }}
+                </p>
+            </div>
+
+            <!-- REVIEWS & RATINGS -->
+            <div class="custom-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i> Client Reviews ({{ reviews|length }})</h5>
+
+                {% if reviews %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for rev in reviews %}
+                            <div class="border-bottom pb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="fw-bold mb-0">{{ rev.user_name }}</h6>
+                                    <span class="star-rating">⭐ {{ rev.rating }}.0</span>
+                                </div>
+                                <p class="small text-secondary mb-1">{{ rev.review }}</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">{{ rev.created_at }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No reviews yet for this lawyer.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- BOOKING FORM CARD -->
+        <div class="col-lg-4">
+            <div class="custom-card p-4 sticky-lg-top" style="top: 90px;">
+                <h4 class="fw-bold mb-1"><i class="bi bi-calendar-plus text-primary me-2"></i> Book Consultation</h4>
+                <p class="text-muted small mb-3">Select your preferred date, time, and session mode.</p>
+
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'user' %}
+                        <form action="/book_appointment/{{ lawyer.id }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Consultation Date</label>
+                                <input type="date" name="date" class="form-control" required min="{{ current_date }}">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Time Slot</label>
+                                <select name="time" class="form-select" required>
+                                    <option value="10:00 AM - 10:45 AM">10:00 AM - 10:45 AM</option>
+                                    <option value="11:30 AM - 12:15 PM">11:30 AM - 12:15 PM</option>
+                                    <option value="02:00 PM - 02:45 PM">02:00 PM - 02:45 PM</option>
+                                    <option value="04:00 PM - 04:45 PM">04:00 PM - 04:45 PM</option>
+                                    <option value="06:00 PM - 06:45 PM">06:00 PM - 06:45 PM</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Consultation Mode</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="consultation_type" id="mode_video" value="video" checked>
+                                    <label class="btn btn-outline-primary btn-sm" for="mode_video"><i class="bi bi-camera-video me-1"></i> Video</label>
+
+                                    <input type="radio" class="btn-check" name="consultation_type" id="mode_audio" value="audio">
+                                    <label class="btn btn-outline-primary btn-sm" for="mode_audio"><i class="bi bi-telephone me-1"></i> Audio</label>
+
+                                    <input type="radio" class="btn-check" name="consultation_type" id="mode_chat" value="chat">
+                                    <label class="btn btn-outline-primary btn-sm" for="mode_chat"><i class="bi bi-chat-dots me-1"></i> Chat</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small">Brief Case Summary / Query</label>
+                                <textarea name="description" class="form-control" rows="3" placeholder="Briefly state your case details or questions..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-bold">
+                                <i class="bi bi-check-circle me-1"></i> Request Appointment (₹{{ lawyer.consultation_fee }})
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info small mb-0">
+                            <i class="bi bi-info-circle me-1"></i> You are logged in as a {{ session.get('role') }}. Please log in with a Client account to book consultations.
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-warning small mb-3">
+                        <i class="bi bi-exclamation-triangle me-1"></i> You must be logged in as a client to book an appointment.
+                    </div>
+                    <a href="/login" class="btn btn-primary-custom w-100">Log In to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

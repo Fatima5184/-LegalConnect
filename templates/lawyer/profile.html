@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Lawyer Profile - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="custom-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i> Edit Lawyer Profile</h3>
+                    <a href="/lawyer/dashboard" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <form action="/lawyer/profile" method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Legal Specialization</label>
+                            <select name="specialization" class="form-select" required>
+                                <option value="Civil Law" {% if lawyer.specialization == 'Civil Law' %}selected{% endif %}>Civil Law</option>
+                                <option value="Criminal Law" {% if lawyer.specialization == 'Criminal Law' %}selected{% endif %}>Criminal Law</option>
+                                <option value="Family Law" {% if lawyer.specialization == 'Family Law' %}selected{% endif %}>Family Law</option>
+                                <option value="Corporate Law" {% if lawyer.specialization == 'Corporate Law' %}selected{% endif %}>Corporate Law</option>
+                                <option value="Property Law" {% if lawyer.specialization == 'Property Law' %}selected{% endif %}>Property Law</option>
+                                <option value="Labor & Employment Law" {% if lawyer.specialization == 'Labor & Employment Law' %}selected{% endif %}>Labor & Employment Law</option>
+                                <option value="Intellectual Property Law" {% if lawyer.specialization == 'Intellectual Property Law' %}selected{% endif %}>Intellectual Property Law</option>
+                                <option value="Tax Law" {% if lawyer.specialization == 'Tax Law' %}selected{% endif %}>Tax Law</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Years of Experience</label>
+                            <input type="number" name="experience" class="form-control" min="0" value="{{ lawyer.experience }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Location / City</label>
+                            <input type="text" name="location" class="form-control" value="{{ lawyer.location or '' }}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Consultation Fee (₹ per session)</label>
+                            <input type="number" name="consultation_fee" class="form-control" min="0" value="{{ lawyer.consultation_fee }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Bar Registration Number</label>
+                            <input type="text" name="bar_registration_no" class="form-control" value="{{ lawyer.bar_registration_no or '' }}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Qualification</label>
+                            <input type="text" name="qualification" class="form-control" value="{{ lawyer.qualification or '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Bar Council ID / Verification Document (PDF/Image)</label>
+                        <input type="file" name="verification_document" class="form-control" accept=".pdf,.png,.jpg,.jpeg">
+                        {% if lawyer.verification_document %}
+                            <div class="mt-1 small text-success">
+                                <i class="bi bi-file-earmark-check me-1"></i> Document Uploaded: 
+                                <a href="/uploads/{{ lawyer.verification_document }}" target="_blank">View Current Document</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Professional Bio</label>
+                        <textarea name="bio" class="form-control" rows="4" required>{{ lawyer.bio or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-bold">
+                        <i class="bi bi-save me-1"></i> Save Profile Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

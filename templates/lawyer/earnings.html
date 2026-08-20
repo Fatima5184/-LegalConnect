@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Earnings & Analytics - LegalConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-success me-2"></i> Earnings & Consultation Analytics</h3>
+            <p class="text-muted mb-0">Track completed consultations and revenue statements</p>
+        </div>
+        <a href="/lawyer/dashboard" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- METRICS CARDS -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="custom-card p-4 text-center">
+                <div class="rounded-circle bg-success-subtle text-success d-inline-flex p-3 fs-3 mb-2">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+                <h2 class="fw-bold text-success mb-1">₹{{ total_earnings }}</h2>
+                <p class="text-muted small mb-0">Total Earned Revenue</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="custom-card p-4 text-center">
+                <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex p-3 fs-3 mb-2">
+                    <i class="bi bi-check-all"></i>
+                </div>
+                <h2 class="fw-bold text-primary mb-1">{{ completed_count }}</h2>
+                <p class="text-muted small mb-0">Completed Consultations</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="custom-card p-4 text-center">
+                <div class="rounded-circle bg-warning-subtle text-warning d-inline-flex p-3 fs-3 mb-2">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h2 class="fw-bold text-warning mb-1">{{ "%.1f"|format(rating|default(5.0)) }} / 5.0</h2>
+                <p class="text-muted small mb-0">Average Client Rating</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- EARNINGS HISTORY TABLE -->
+    <div class="custom-card p-4">
+        <h5 class="fw-bold mb-3">Completed Sessions Breakdown</h5>
+
+        {% if completed_appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Appointment ID</th>
+                            <th>Client Name</th>
+                            <th>Date</th>
+                            <th>Consultation Type</th>
+                            <th>Fee Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in completed_appointments %}
+                            <tr>
+                                <td>#{{ appt.id }}</td>
+                                <td><span class="fw-semibold">{{ appt.user_name }}</span></td>
+                                <td>{{ appt.date }}</td>
+                                <td class="text-capitalize">{{ appt.consultation_type }}</td>
+                                <td class="fw-bold text-success">₹{{ appt.consultation_fee }}</td>
+                                <td><span class="badge bg-success">Paid & Completed</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">No completed consultations logged yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
