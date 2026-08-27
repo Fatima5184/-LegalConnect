@@ -20,7 +20,7 @@ if not os.path.exists(UPLOAD_FOLDER):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# INITIALIZE DATABASE & SEED DEFAULT ADMIN
+# INITIALIZE DATABASE & SEED DATA
 init_db()
 
 def create_admin():
@@ -35,7 +35,122 @@ def create_admin():
         connection.commit()
     connection.close()
 
+def seed_sample_lawyers():
+    connection = get_db_connection()
+    count = connection.execute("SELECT COUNT(*) FROM lawyers").fetchone()[0]
+    
+    sample_lawyers = [
+        # CIVIL LAW
+        ("Adv. Rajesh Kumar", "rajesh.civil@legalconnect.com", "9876543210", generate_password_hash("lawyer123"), "Civil Law", 12, "Chennai", "TN/1482/2012", 1200, "B.A. LL.B (Hons), LL.M", "Senior Advocate with 12+ years experience in civil suits, land deed disputes, property recovery, and contractual matters.", 4.8),
+        ("Adv. Arvind Swamy", "arvind.civil@legalconnect.com", "9876543211", generate_password_hash("lawyer123"), "Civil Law", 8, "Bangalore", "KAR/2819/2016", 1500, "LL.B", "Civil litigation expert specializing in debt recovery, injunctions, and breach of contract disputes.", 4.7),
+        ("Adv. Sunita Rao", "sunita.civil@legalconnect.com", "9876543212", generate_password_hash("lawyer123"), "Civil Law", 15, "Mumbai", "MAH/9182/2009", 1800, "LL.M (Civil Law)", "High Court advocate dealing with complex civil claims, property settlements, and arbitration.", 4.9),
+
+        # CRIMINAL LAW
+        ("Adv. Ananya Roy", "ananya.crim@legalconnect.com", "9876543213", generate_password_hash("lawyer123"), "Criminal Law", 8, "Kolkata", "WB/9182/2016", 1000, "LL.B", "Aggressive criminal defense attorney specializing in bail applications, police FIR challenges, and white-collar defense.", 4.7),
+        ("Adv. Sameer Khan", "sameer.crim@legalconnect.com", "9876543214", generate_password_hash("lawyer123"), "Criminal Law", 14, "Delhi", "D/4019/2010", 2000, "LL.B, LL.M", "Criminal trial lawyer with experience in criminal appeals, anticipatory bail, and financial fraud defense.", 4.9),
+        ("Adv. Mahesh Joshi", "mahesh.crim@legalconnect.com", "9876543215", generate_password_hash("lawyer123"), "Criminal Law", 6, "Bangalore", "KAR/7182/2018", 1200, "B.A. LL.B", "Specializes in criminal defense, cybercrime FIRs, and magistrate court hearings.", 4.6),
+
+        # FAMILY LAW
+        ("Adv. Priya Sharma", "priya.fam@legalconnect.com", "9876543216", generate_password_hash("lawyer123"), "Family Law", 9, "Mumbai", "MAH/3821/2015", 1500, "LL.B, LL.M (Family Jurisprudence)", "Dedicated Family Law specialist resolving mutual divorce settlements, child custody, alimony, and domestic relations.", 4.9),
+        ("Adv. Ritu Kapoor", "ritu.fam@legalconnect.com", "9876543217", generate_password_hash("lawyer123"), "Family Law", 11, "Delhi", "D/1092/2013", 1400, "B.A. LL.B", "Experienced family mediator and litigator handling divorce, adoption, wills, and estate division.", 4.8),
+        ("Adv. Kavitha Nair", "kavitha.fam@legalconnect.com", "9876543218", generate_password_hash("lawyer123"), "Family Law", 7, "Bangalore", "KAR/3319/2017", 1100, "LL.B", "Family court advocate focusing on child custody, maintenance petitions, and pre-marital counselling.", 4.7),
+
+        # CORPORATE LAW
+        ("Adv. Vikram Seth", "vikram.corp@legalconnect.com", "9876543219", generate_password_hash("lawyer123"), "Corporate Law", 15, "Delhi", "D/2918/2009", 2500, "B.B.A. LL.B, CS", "Corporate counsel specializing in startup incorporation, cross-border mergers, commercial contracts, and compliance.", 5.0),
+        ("Adv. Neha Agarwal", "neha.corp@legalconnect.com", "9876543220", generate_password_hash("lawyer123"), "Corporate Law", 10, "Bangalore", "KAR/8291/2014", 2000, "LL.M (Corporate Law)", "Advises tech startups and enterprises on legal compliance, vendor contracts, funding deals, and board governance.", 4.9),
+        ("Adv. Rohan Mehta", "rohan.corp@legalconnect.com", "9876543221", generate_password_hash("lawyer123"), "Corporate Law", 7, "Mumbai", "MAH/4491/2017", 1600, "LL.B", "Corporate attorney handling M&A due diligence, shareholder agreements, and commercial disputes.", 4.8),
+
+        # PROPERTY LAW
+        ("Adv. Suresh Menon", "suresh.prop@legalconnect.com", "9876543222", generate_password_hash("lawyer123"), "Property Law", 10, "Bangalore", "KAR/4019/2014", 1800, "LL.B, Diploma in Land Laws", "Property advocate expert in title verification, builder-buyer disputes, partition deeds, and commercial real estate leasing.", 4.9),
+        ("Adv. Deepak Verma", "deepak.prop@legalconnect.com", "9876543223", generate_password_hash("lawyer123"), "Property Law", 13, "Hyderabad", "TS/9102/2011", 1600, "B.A. LL.B", "Specializes in land title verification, RERA buyer protection cases, sale deeds, and tenancy litigation.", 4.8),
+        ("Adv. Shalini Deshmukh", "shalini.prop@legalconnect.com", "9876543224", generate_password_hash("lawyer123"), "Property Law", 9, "Pune", "MAH/6619/2015", 1400, "LL.B", "Expert in agricultural land purchases, flat registration, housing society disputes, and boundary claims.", 4.7),
+
+        # INTELLECTUAL PROPERTY LAW (IP LAW)
+        ("Adv. Karthik Iyer", "karthik.ip@legalconnect.com", "9876543225", generate_password_hash("lawyer123"), "Intellectual Property Law", 11, "Bangalore", "KAR/1092/2013", 1800, "LL.M (IPR), Patent Agent", "Intellectual Property specialist handling trademark registration, patent prosecution, copyright protection, and brand infringement lawsuits.", 4.9),
+        ("Adv. Meera Sen", "meera.ip@legalconnect.com", "9876543226", generate_password_hash("lawyer123"), "Intellectual Property Law", 8, "Mumbai", "MAH/7721/2016", 1600, "B.Tech, LL.B", "IP attorney focusing on software patents, trademark oppositions, brand licensing, and trade secret protection.", 4.8),
+        ("Adv. Alok Gupta", "alok.ip@legalconnect.com", "9876543227", generate_password_hash("lawyer123"), "Intellectual Property Law", 14, "Delhi", "D/5521/2010", 2200, "LL.M", "Senior IP counsel representing brand owners in trademark infringement injunctions and patent disputes.", 5.0),
+
+        # LABOR & EMPLOYMENT LAW
+        ("Adv. Sanjay Hegde", "sanjay.labor@legalconnect.com", "9876543228", generate_password_hash("lawyer123"), "Labor & Employment Law", 12, "Bangalore", "KAR/5192/2012", 1500, "LL.B, PGDHRM", "Specialist in workplace employment contracts, wrongful termination claims, POSH compliance, and labor tribunal representation.", 4.8),
+        ("Adv. Divya Nair", "divya.labor@legalconnect.com", "9876543229", generate_password_hash("lawyer123"), "Labor & Employment Law", 7, "Chennai", "TN/6612/2017", 1200, "B.A. LL.B", "Advises employees and HR departments on severance packages, non-compete clauses, and workplace harassment disputes.", 4.7),
+        ("Adv. Amit Shah", "amit.labor@legalconnect.com", "9876543230", generate_password_hash("lawyer123"), "Labor & Employment Law", 10, "Mumbai", "MAH/8812/2014", 1700, "LL.M", "Employment advocate representing employees in illegal termination cases, ESOP disputes, and wage claims.", 4.9),
+
+        # TAX LAW
+        ("Adv. CA Harish Bajaj", "harish.tax@legalconnect.com", "9876543231", generate_password_hash("lawyer123"), "Tax Law", 16, "Bangalore", "KAR/9912/2008", 2000, "FCA, LL.B", "Tax advocate & CA specializing in Income Tax litigation, GST audit notices, tax tribunal appeals, and corporate tax structuring.", 5.0),
+        ("Adv. Pooja Singhania", "pooja.tax@legalconnect.com", "9876543232", generate_password_hash("lawyer123"), "Tax Law", 9, "Delhi", "D/3382/2015", 1800, "LL.M (Taxation)", "Expert in direct and indirect tax disputes, GST raid defense, and tax assessment notice representation.", 4.8),
+        ("Adv. Venkatesh Rao", "venkatesh.tax@legalconnect.com", "9876543233", generate_password_hash("lawyer123"), "Tax Law", 13, "Chennai", "TN/4412/2011", 1700, "B.Com, LL.B", "Represents individuals and businesses in high-value tax assessment appeals and penalty waiver petitions.", 4.9)
+    ]
+
+    for name, email, phone, password, spec, exp, loc, bar, fee, qual, bio, rating in sample_lawyers:
+        existing = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if not existing:
+            cursor = connection.execute(
+                "INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, 'lawyer')",
+                (name, email, phone, password)
+            )
+            user_id = cursor.lastrowid
+            connection.execute(
+                """
+                INSERT INTO lawyers 
+                (user_id, specialization, experience, location, bar_registration_no, consultation_fee, qualification, bio, verification_status, rating)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?)
+                """,
+                (user_id, spec, exp, loc, bar, fee, qual, bio, rating)
+            )
+    connection.commit()
+    connection.close()
+
+def seed_sample_reviews():
+    connection = get_db_connection()
+    rev_count = connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
+    if rev_count == 0:
+        clients = [
+            ("Rahul Verma", "rahul.client@legalconnect.com", "9123456780", generate_password_hash("user123")),
+            ("Ananya Deshmukh", "ananya.client@legalconnect.com", "9123456781", generate_password_hash("user123")),
+            ("Vikramaditya Rao", "vikram.client@legalconnect.com", "9123456782", generate_password_hash("user123"))
+        ]
+        client_ids = []
+        for name, email, phone, pwd in clients:
+            existing = connection.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+            if not existing:
+                cursor = connection.execute("INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, 'user')", (name, email, phone, pwd))
+                client_ids.append(cursor.lastrowid)
+            else:
+                client_ids.append(existing['id'])
+
+        lawyers = connection.execute("SELECT lawyers.id, lawyers.specialization, users.name FROM users JOIN lawyers ON users.id = lawyers.user_id").fetchall()
+        
+        sample_comments = {
+            "Civil Law": ["Extremely knowledgeable advocate. Helped me resolve a complex property inheritance suit seamlessly.", "Prompt legal guidance and very clear explanation of civil court procedures."],
+            "Criminal Law": ["Top tier legal representation! Handled our bail petition with utmost professionalism and speed.", "Very reassuring and sharp legal mind. Highly recommended."],
+            "Family Law": ["Handled our family settlement with immense empathy and patience. Truly thankful.", "Excellent legal advice regarding custody and mutual agreement terms."],
+            "Corporate Law": ["Helped our startup draft water-tight commercial contracts and funding terms.", "Brilliant corporate counsel. Very thorough with legal compliance."],
+            "Property Law": ["Extremely detailed land title verification report. Saved us from a risky property deal!", "Very knowledgeable regarding builder-buyer disputes and sale deeds."],
+            "Intellectual Property Law": ["Brilliant IP advocate! Handled our trademark registration and patent clearance smoothly.", "Extremely helpful guidance regarding software copyright and brand protection."],
+            "Labor & Employment Law": ["Great advice on employment contracts and wrongful termination severance.", "Very articulate and well-versed in labor tribunal procedures."],
+            "Tax Law": ["Saved our company from a huge GST penalty notice! Exceptional understanding of tax litigation.", "Highly recommended CA & Advocate for direct tax tribunal appeals and notices."]
+        }
+
+        for l in lawyers:
+            lawyer_id = l['id']
+            spec = l['specialization']
+            comments = sample_comments.get(spec, ["Excellent legal consultation experience!", "Very professional and helpful legal counsel."])
+            
+            connection.execute(
+                "INSERT INTO reviews (user_id, lawyer_id, rating, review) VALUES (?, ?, 5, ?)",
+                (client_ids[0], lawyer_id, comments[0])
+            )
+            connection.execute(
+                "INSERT INTO reviews (user_id, lawyer_id, rating, review) VALUES (?, ?, 5, ?)",
+                (client_ids[1], lawyer_id, comments[1])
+            )
+            
+        connection.commit()
+    connection.close()
+
 create_admin()
+seed_sample_lawyers()
+seed_sample_reviews()
 
 
 # =========================================================
@@ -49,8 +164,8 @@ DOMAIN_KEYWORDS = {
     "Corporate Law": ["business", "company", "startup", "merger", "trademark", "patent", "contract", "agreement", "tax", "corporate", "shares", "partner", "director"],
     "Property Law": ["land", "flat", "house", "property", "rent", "lease", "deed", "registration", "builder", "mortgage", "boundary", "estate", "possession"],
     "Labor & Employment Law": ["job", "employment", "termination", "salary", "employer", "employee", "workplace", "labor", "union", "severance"],
-    "Intellectual Property Law": ["trademark", "patent", "copyright", "brand", "design", "piracy", "infringement"],
-    "Tax Law": ["tax", "gst", "income tax", "audit", "notice", "penalty", "revenue"]
+    "Intellectual Property Law": ["trademark", "patent", "copyright", "brand", "design", "piracy", "infringement", "ip", "intellectual"],
+    "Tax Law": ["tax", "gst", "income tax", "audit", "notice", "penalty", "revenue", "ca", "assessment"]
 }
 
 def analyze_and_recommend(problem_text, max_fee=None, user_location=None):
@@ -85,6 +200,16 @@ def analyze_and_recommend(problem_text, max_fee=None, user_location=None):
         params.append(max_fee)
 
     lawyers = connection.execute(query, params).fetchall()
+    
+    # Fallback if strict max_fee returned 0 lawyers
+    if not lawyers:
+        query_fallback = """
+            SELECT users.name, users.email, users.phone, lawyers.* 
+            FROM users JOIN lawyers ON users.id = lawyers.user_id 
+            WHERE lawyers.specialization = ?
+        """
+        lawyers = connection.execute(query_fallback, (detected_domain,)).fetchall()
+
     connection.close()
 
     # Sort lawyers by rating and experience
@@ -113,12 +238,15 @@ def lawyers_directory():
 
     is_ai_recommendation = False
     detected_domain = None
+    fallback_applied = False
 
     if problem:
         detected_domain, lawyers = analyze_and_recommend(problem, float(max_fee) if max_fee else None)
         is_ai_recommendation = True
     else:
         connection = get_db_connection()
+        
+        # Build base query
         query = """
             SELECT users.name, users.email, users.phone, lawyers.* 
             FROM users 
@@ -131,7 +259,11 @@ def lawyers_directory():
             query += " AND lawyers.specialization = ?"
             params.append(specialization)
 
-        if location:
+        # Normalize city spelling (e.g. banglore -> bangalore, blr)
+        loc_normalized = location.lower()
+        if "bang" in loc_normalized or "blr" in loc_normalized:
+            query += " AND (lawyers.location LIKE '%Bangalore%' OR lawyers.location LIKE '%Banglore%')"
+        elif location:
             query += " AND lawyers.location LIKE ?"
             params.append(f"%{location}%")
 
@@ -146,6 +278,31 @@ def lawyers_directory():
         query += " ORDER BY lawyers.rating DESC, lawyers.experience DESC"
         lawyers_rows = connection.execute(query, params).fetchall()
         lawyers = [dict(l) for l in lawyers_rows]
+
+        # SMART FALLBACK: If strict combination returned 0 matches, perform smart relaxed query
+        if not lawyers and (specialization or location or max_fee):
+            fallback_applied = True
+            fallback_query = """
+                SELECT users.name, users.email, users.phone, lawyers.* 
+                FROM users JOIN lawyers ON users.id = lawyers.user_id 
+                WHERE 1=1
+            """
+            fb_params = []
+            if specialization:
+                fallback_query += " AND lawyers.specialization = ?"
+                fb_params.append(specialization)
+            
+            fallback_query += " ORDER BY lawyers.rating DESC, lawyers.experience DESC"
+            fallback_rows = connection.execute(fallback_query, fb_params).fetchall()
+            lawyers = [dict(l) for l in fallback_rows]
+
+            # If still empty, return top advocates across all domains
+            if not lawyers:
+                all_rows = connection.execute(
+                    "SELECT users.name, users.email, users.phone, lawyers.* FROM users JOIN lawyers ON users.id = lawyers.user_id ORDER BY lawyers.rating DESC"
+                ).fetchall()
+                lawyers = [dict(l) for l in all_rows]
+
         connection.close()
 
     return render_template(
@@ -157,7 +314,8 @@ def lawyers_directory():
         selected_max_fee=max_fee,
         is_ai_recommendation=is_ai_recommendation,
         user_problem=problem,
-        detected_domain=detected_domain
+        detected_domain=detected_domain,
+        fallback_applied=fallback_applied
     )
 
 

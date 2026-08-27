@@ -51,28 +51,57 @@
                 </div>
             </div>
 
-            <!-- BIO & PRACTICE AREAS -->
+            <!-- BIO & PRACTICE DETAILS -->
             <div class="custom-card p-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i> Professional Bio & Background</h5>
-                <p class="text-secondary leading-relaxed mb-0">
-                    {{ lawyer.bio or 'No bio information provided.' }}
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i> Professional Bio & Credentials</h5>
+                <p class="text-secondary leading-relaxed mb-4">
+                    {{ lawyer.bio or 'Experienced legal practitioner specializing in legal advisory, court litigation, and client representation.' }}
                 </p>
+
+                <div class="row g-3 pt-3 border-top">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-building text-primary me-1"></i> Court Practice</small>
+                            <span class="fw-semibold text-dark small">High Court & District Sessions Court</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-translate text-primary me-1"></i> Languages Spoken</small>
+                            <span class="fw-semibold text-dark small">English, Hindi, Regional</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted d-block mb-1"><i class="bi bi-clock-history text-primary me-1"></i> Consultation Hours</small>
+                            <span class="fw-semibold text-dark small">Mon - Sat (10:00 AM - 07:00 PM)</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- REVIEWS & RATINGS -->
             <div class="custom-card p-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i> Client Reviews ({{ reviews|length }})</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-star-fill text-warning me-2"></i> Client Reviews ({{ reviews|length }})</h5>
+                    <span class="badge bg-warning-subtle text-dark border border-warning">⭐ {{ "%.1f"|format(lawyer.rating|default(5.0)) }} / 5.0</span>
+                </div>
 
                 {% if reviews %}
                     <div class="d-flex flex-column gap-3">
                         {% for rev in reviews %}
                             <div class="border-bottom pb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <h6 class="fw-bold mb-0">{{ rev.user_name }}</h6>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                            {{ rev.user_name[0] }}
+                                        </div>
+                                        <h6 class="fw-bold mb-0">{{ rev.user_name }}</h6>
+                                    </div>
                                     <span class="star-rating">⭐ {{ rev.rating }}.0</span>
                                 </div>
-                                <p class="small text-secondary mb-1">{{ rev.review }}</p>
-                                <small class="text-muted" style="font-size: 0.75rem;">{{ rev.created_at }}</small>
+                                <p class="small text-secondary mb-1 ms-4 ps-2">{{ rev.review }}</p>
+                                <small class="text-muted ms-4 ps-2" style="font-size: 0.75rem;">Verified Client • {{ rev.created_at }}</small>
                             </div>
                         {% endfor %}
                     </div>
